@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B1F3A">
+  <title>Pedidos | Yura Snacks</title>
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --navy-2: #132d4d;
+      --teal: #0F766E;
+      --teal-light: #d7f0eb;
+      --gold: #D4A017;
+      --gold-light: #fff2c9;
+      --bg: #071629;
+      --surface: #102844;
+      --surface-2: #173452;
+      --text: #f5f7fa;
+      --muted: #b8c6d6;
+      --line: rgba(222, 233, 244, .15);
+      --danger: #ffb4a9;
+      --success: #9ce3ce;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #173b5b 0, var(--bg) 42rem);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(100% - 28px, 760px); margin: 0 auto; padding: 18px 0 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      width: 44px; height: 44px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 14px; background: var(--gold); color: var(--navy); font-size: 23px;
+    }
+    h1 { margin: 0; font-size: clamp(21px, 5vw, 27px); line-height: 1.1; letter-spacing: -.5px; }
+    .tagline { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .admin-open {
+      border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--muted);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .hero { margin: 12px 0 18px; }
+    .eyebrow { color: #f0c95c; font-size: 11px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+    .hero h2 { margin: 5px 0 4px; font-size: 23px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    .section {
+      background: linear-gradient(145deg, rgba(23,52,82,.98), rgba(13,35,59,.98));
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 17px; margin-top: 14px;
+      box-shadow: 0 14px 32px rgba(0,0,0,.16);
+    }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 13px; }
+    h3 { margin: 0; font-size: 17px; }
+    .step { color: var(--gold); font-size: 11px; font-weight: 800; }
+    .products { display: grid; gap: 10px; }
+    .product {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center;
+      padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: rgba(4,18,33,.3);
+    }
+    .product-name { font-weight: 750; font-size: 14px; }
+    .product-detail { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .product-price { color: #f4ce63; font-weight: 800; font-size: 17px; white-space: nowrap; }
+    .product-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; gap: 9px; }
+    .qty-control { display: flex; align-items: center; gap: 8px; }
+    .qty-control button {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-size: 20px; font-weight: 700;
+    }
+    .qty-control input {
+      width: 48px; height: 36px; text-align: center; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--navy); color: var(--text); font-weight: 700;
+    }
+    .add-btn, .primary-btn {
+      border: 0; border-radius: 12px; background: var(--teal); color: white; font-weight: 800;
+      min-height: 43px; padding: 10px 15px;
+    }
+    .add-btn { min-width: 104px; }
+    .add-btn:active, .primary-btn:active, .secondary-btn:active { transform: scale(.98); }
+    .cart-empty { color: var(--muted); text-align: center; padding: 13px 5px; font-size: 13px; }
+    .cart-list { display: grid; gap: 9px; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+    .cart-row strong { white-space: nowrap; }
+    .cart-row small { display: block; color: var(--muted); font-size: 11px; }
+    .remove-btn { border: 0; color: #ffb4a9; background: transparent; padding: 6px; font-size: 12px; }
+    .total-box { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+    .total-line { display: flex; justify-content: space-between; gap: 10px; margin: 6px 0; color: var(--muted); font-size: 13px; }
+    .total-line.grand { color: var(--text); font-size: 18px; font-weight: 850; margin-top: 10px; }
+    .total-line.grand strong { color: #f4ce63; }
+    .form-grid { display: grid; gap: 12px; }
+    label { display: block; color: #e7edf5; font-size: 12px; font-weight: 750; margin-bottom: 6px; }
+    input, select {
+      width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--line); background: #091d34; color: var(--text); outline: none;
+    }
+    input::placeholder { color: #8194a9; }
+    input:focus, select:focus { border-color: #49b7aa; box-shadow: 0 0 0 3px rgba(15,118,110,.2); }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .field-error { min-height: 14px; color: var(--danger); font-size: 11px; margin-top: 4px; }
+    .send-btn { width: 100%; min-height: 52px; margin-top: 15px; background: var(--gold); color: var(--navy); font-size: 15px; }
+    .privacy { color: var(--muted); font-size: 11px; text-align: center; margin: 10px 8px 0; }
+    .notice { padding: 11px 12px; border-radius: 11px; margin-top: 12px; font-size: 12px; display: none; }
+    .notice.show { display: block; }
+    .notice.error { background: rgba(143,46,37,.22); color: #ffd0c9; border: 1px solid rgba(255,180,169,.25); }
+    .notice.ok { background: rgba(15,118,110,.22); color: var(--success); border: 1px solid rgba(156,227,206,.25); }
+    .admin-panel { display: none; }
+    .admin-panel.show { display: block; }
+    .admin-login { display: flex; gap: 8px; }
+    .admin-login input { flex: 1; min-width: 0; }
+    .secondary-btn { border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); color: var(--text); padding: 9px 12px; font-weight: 750; }
+    .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 13px 0; }
+    .stat { background: rgba(4,18,33,.35); border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
+    .stat span { display: block; color: var(--muted); font-size: 11px; }
+    .stat strong { display: block; margin-top: 4px; color: #f4ce63; font-size: 19px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 570px; font-size: 11px; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #f4ce63; background: rgba(4,18,33,.4); }
+    td { color: #e4ebf3; }
+    tr:last-child td { border-bottom: 0; }
+    .admin-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .admin-actions .secondary-btn { font-size: 12px; }
+    .empty-admin { color: var(--muted); font-size: 13px; padding: 12px 0; }
+    .footer { text-align: center; color: #8294a8; font-size: 11px; padding: 19px 0 4px; }
+    @media (min-width: 600px) {
+      .wrap { padding-top: 28px; }
+      .products { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid .full { grid-column: 1 / -1; }
+      .section { padding: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌿</div>
+        <div>
+          <h1>Yura Snacks</h1>
+          <p class="tagline">Energía rica, práctica y hecha con ingredientes peruanos</p>
+        </div>
+      </div>
+      <button class="admin-open" id="openAdmin" type="button">Panel emprendedora</button>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Pedidos en Lima</div>
+      <h2>¡Arma tu pedido!</h2>
+      <p>Elige tus barras, completa tus datos y envíanos tu pedido por WhatsApp.</p>
+    </section>
+
+    <section class="section" aria-labelledby="catalogTitle">
+      <div class="section-head">
+        <h3 id="catalogTitle">1. Elige tus productos</h3>
+        <span class="step">CATÁLOGO</span>
+      </div>
+      <div class="products" id="products"></div>
+    </section>
+
+    <section class="section" aria-labelledby="cartTitle">
+      <div class="section-head">
+        <h3 id="cartTitle">2. Tu carrito</h3>
+        <span class="step" id="cartCount">0 productos</span>
+      </div>
+      <div id="cartContents" class="cart-empty">Todavía no agregas productos.</div>
+      <div class="total-box">
+        <div class="total-line"><span>Subtotal</span><strong id="subtotal">S/ 0.00</strong></div>
+        <div class="total-line"><span>Envío</span><strong id="shipping">S/ 0.00</strong></div>
+        <div class="total-line grand"><span>Total</span><strong id="total">S/ 0.00</strong></div>
+      </div>
+    </section>
+
+    <form id="orderForm" class="section" novalidate>
+      <div class="section-head">
+        <h3>3. Datos de entrega</h3>
+        <span class="step">CASI LISTO</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="customerName">Nombre y apellido</label>
+          <input id="customerName" name="customerName" type="text" placeholder="Ej. Camila Rojas" autocomplete="name" maxlength="80" required>
+          <div class="field-error" id="nameError"></div>
+        </div>
+        <div>
+          <label for="phone">Celular</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder="9XXXXXXXX" maxlength="9" autocomplete="tel" required>
+          <p class="hint">9 dígitos y empieza en 9.</p>
+          <div class="field-error" id="phoneError"></div>
+        </div>
+        <div>
+          <label for="district">Distrito</label>
+          <select id="district" name="district" required>
+            <option value="">Selecciona tu distrito</option>
+            <option value="Miraflores">Miraflores — envío S/ 5</option>
+            <option value="San Borja">San Borja — envío S/ 5</option>
+            <option value="Jesús María">Jesús María — envío S/ 6</option>
+            <option value="Surco">Surco — envío S/ 7</option>
+            <option value="Lima Cercado">Lima Cercado — envío S/ 8</option>
+          </select>
+          <div class="field-error" id="districtError"></div>
+        </div>
+        <div>
+          <label for="deliveryDate">Fecha de entrega</label>
+          <input id="deliveryDate" name="deliveryDate" type="date" required>
+          <div class="field-error" id="dateError"></div>
+        </div>
+        <div class="full">
+          <label for="address">Dirección completa</label>
+          <input id="address" name="address" type="text" placeholder="Av./Jr., número, dpto. o referencia" maxlength="180" autocomplete="street-address" required>
+          <div class="field-error" id="addressError"></div>
+        </div>
+      </div>
+      <div id="formNotice" class="notice" role="alert"></div>
+      <button class="primary-btn send-btn" type="submit">Enviar pedido por WhatsApp</button>
+      <p class="privacy">Tus datos se guardan solo en este navegador para el registro local del pedido. No se envían a ningún servidor.</p>
+    </form>
+
+    <section class="section admin-panel" id="adminPanel" aria-labelledby="adminTitle">
+      <div class="section-head">
+        <h3 id="adminTitle">Panel de la emprendedora</h3>
+        <button class="secondary-btn" id="closeAdmin" type="button">Cerrar</button>
+      </div>
+      <div id="adminLogin">
+        <p class="hint" style="margin:0 0 9px">Ingresa la clave de demostración para ver los pedidos guardados en este dispositivo.</p>
+        <div class="admin-login">
+          <input id="adminPassword" type="password" placeholder="Clave de acceso" autocomplete="off">
+          <button class="primary-btn" id="loginButton" type="button">Ingresar</button>
+        </div>
+        <div class="field-error" id="loginError"></div>
+      </div>
+      <div id="adminContent" hidden>
+        <div class="admin-stats">
+          <div class="stat"><span>Pedidos registrados</span><strong id="orderCount">0</strong></div>
+          <div class="stat"><span>Total vendido registrado</span><strong id="salesTotal">S/ 0.00</strong></div>
+        </div>
+        <div class="admin-actions">
+          <span class="hint">Pedidos guardados en este navegador</span>
+          <button class="secondary-btn" id="exportCsv" type="button">Exportar CSV</button>
+        </div>
+        <div id="ordersTable"></div>
+        <p class="hint">El total vendido suma los pedidos registrados, incluidos los 3 ejemplos de prueba. No representa necesariamente ventas cobradas.</p>
+      </div>
+    </section>
+
+    <footer class="footer">Yura Snacks · Hecho con cariño en Perú</footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Catálogo y tarifas fijas para esta primera versión.
+    const PRODUCTOS = [
+      { id: "barra", nombre: "Barra Kiwichay Cacao (unidad)", precio: 6.00, detalle: "Una barra individual" },
+      { id: "pack4", nombre: "Pack x4 Kiwichay Cacao", precio: 22.00, detalle: "4 barras por pack" },
+      { id: "pack12", nombre: "Pack x12 Kiwichay Cacao", precio: 62.00, detalle: "12 barras por pack" }
+    ];
+
+    const TARIFAS_ENVIO = {
+      "Miraflores": 5,
+      "San Borja": 5,
+      "Jesús María": 6,
+      "Surco": 7,
+      "Lima Cercado": 8
+    };
+
+    const CLAVE_DEMO = "yura2026";
+    const WHATSAPP_DESTINO = "51987654321";
+    const STORAGE_KEY = "yura_snacks_pedidos_v1";
+
+    let carrito = [];
+    let adminAutenticado = false;
+
+    const $ = (id) => document.getElementById(id);
+    const soles = (valor) => "S/ " + Number(valor).toFixed(2);
+
+    // Fecha local en formato AAAA-MM-DD, sin desfase por zona horaria.
+    function fechaLocalISO() {
+      const hoy = new Date();
+      const zona = hoy.getTimezoneOffset() * 60000;
+      return new Date(hoy.getTime() - zona).toISOString().slice(0, 10);
+    }
+
+    // Carga los pedidos guardados o crea ejemplos solo la primera vez.
+    function cargarPedidos() {
+      try {
+        const guardados = localStorage.getItem(STORAGE_KEY);
+        if (guardados !== null) {
+          const datos = JSON.parse(guardados);
+          return Array.isArray(datos) ? datos : [];
+        }
+      } catch (error) {
+        console.error("No se pudieron leer los pedidos guardados:", error);
+      }
+
+      const ejemplos = [
+        crearPedidoEjemplo("Camila Rojas", "987654321", "Surco", "Av. Primavera 123", "pack4", 1, "2026-12-05"),
+        crearPedidoEjemplo("Lucía Paredes", "912345678", "San Borja", "Av. San Luis 456", "pack12", 1, "2026-12-06"),
+        crearPedidoEjemplo("Valeria Torres", "923456789", "Miraflores", "Calle Berlín 250", "barra", 3, "2026-12-07")
+      ];
+      guardarPedidos(ejemplos);
+      return ejemplos;
+    }
+
+    function crearPedidoEjemplo(nombre, celular, distrito, direccion, productoId, cantidad, fecha) {
+      const producto = PRODUCTOS.find((p) => p.id === productoId);
+      const subtotal = producto.precio * cantidad;
+      const envio = TARIFAS_ENVIO[distrito];
+      return {
+        id: "DEMO-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+        fechaRegistro: new Date().toISOString(),
+        cliente: { nombre, celular, distrito, direccion, fechaEntrega: fecha },
+        items: [{ productoId, nombre: producto.nombre, precio: producto.precio, cantidad }],
+        subtotal,
+        envio,
+        total: subtotal + envio,
+        estado: "Ejemplo"
+      };
+    }
+
+    function guardarPedidos(pedidos) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pedidos));
+        return true;
+      } catch (error) {
+        console.error("No se pudieron guardar los pedidos:", error);
+        return false;
+      }
+    }
+
+    let pedidos = cargarPedidos();
+
+    // Dibuja las tarjetas de productos con controles de cantidad.
+    function renderCatalogo() {
+      $("products").innerHTML = PRODUCTOS.map((producto) => `
+        <article class="product">
+          <div>
+            <div class="product-name">${producto.nombre}</div>
+            <div class="product-detail">${producto.detalle}</div>
+          </div>
+          <div class="product-price">${soles(producto.precio)}</div>
+          <div class="product-actions">
+            <div class="qty-control" aria-label="Cantidad de ${producto.nombre}">
+              <button type="button" data-action="menos" data-id="${producto.id}" aria-label="Restar">−</button>
+              <input type="number" min="1" step="1" value="1" id="qty-${producto.id}" aria-label="Cantidad">
+              <button type="button" data-action="mas" data-id="${producto.id}" aria-label="Sumar">+</button>
+            </div>
+            <button type="button" class="add-btn" data-action="agregar" data-id="${producto.id}">Agregar</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Calcula el subtotal del carrito y el envío según el distrito seleccionado.
+    function calcularSubtotal() {
+      return carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
+    }
+
+    function costoEnvioActual() {
+      return TARIFAS_ENVIO[$("district").value] || 0;
+    }
+
+    function renderCarrito() {
+      const contenedor = $("cartContents");
+      const cantidadTotal = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+      $("cartCount").textContent = cantidadTotal + (cantidadTotal === 1 ? " producto" : " productos");
+
+      if (carrito.length === 0) {
+        contenedor.className = "cart-empty";
+        contenedor.textContent = "Todavía no agregas productos.";
+      } else {
+        contenedor.className = "cart-list";
+        contenedor.innerHTML = carrito.map((item) => `
+          <div class="cart-row">
+            <div>${item.nombre}<small>${item.cantidad} × ${soles(item.precio)}</small></div>
+            <strong>${soles(item.precio * item.cantidad)}</strong>
+            <button class="remove-btn" type="button" data-remove="${item.productoId}" aria-label="Quitar ${item.nombre}">Quitar</button>
+          </div>
+        `).join("");
+      }
+
+      const subtotal = calcularSubtotal();
+      const envio = costoEnvioActual();
+      $("subtotal").textContent = soles(subtotal);
+      $("shipping").textContent = soles(envio);
+      $("total").textContent = soles(subtotal + envio);
+    }
+
+    // Añade o incrementa un producto en el carrito.
+    function agregarProducto(productoId) {
+      const producto = PRODUCTOS.find((p) => p.id === productoId);
+      const campoCantidad = $("qty-" + productoId);
+      const cantidad = Number(campoCantidad.value);
+
+      if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 99) {
+        campoCantidad.setCustomValidity("Ingresa una cantidad entera entre 1 y 99.");
+        campoCantidad.reportValidity();
+        return;
+      }
+      campoCantidad.setCustomValidity("");
+
+      const existente = carrito.find((item) => item.productoId === productoId);
+      if (existente) {
+        existente.cantidad += cantidad;
+      } else {
+        carrito.push({
+          productoId: producto.id,
+          nombre: producto.nombre,
+          precio: producto.precio,
+          cantidad
+        });
+      }
+      campoCantidad.value = 1;
+      renderCarrito();
+    }
+
+    function mostrarAviso(mensaje, tipo) {
+      const aviso = $("formNotice");
+      aviso.textContent = mensaje;
+      aviso.className = "notice show " + tipo;
+    }
+
+    function limpiarErrores() {
+      ["nameError", "phoneError", "districtError", "dateError", "addressError"].forEach((id) => $(id).textContent = "");
+      $("formNotice").className = "notice";
+    }
+
+    // Valida los datos antes de guardar y preparar el mensaje de WhatsApp.
+    function validarFormulario() {
+      limpiarErrores();
+      let valido = true;
+
+      const nombre = $("customerName").value.trim();
+      const celular = $("phone").value.trim();
+      const distrito = $("district").value;
+      const direccion = $("address").value.trim();
+      const fecha = $("deliveryDate").value;
+
+      if (nombre.length < 2) {
+        $("nameError").textContent = "Escribe tu nombre y apellido.";
+        valido = false;
+      }
+      if (!/^9\d{8}$/.test(celular)) {
+        $("phoneError").textContent = "Ingresa un celular peruano de 9 dígitos que empiece en 9.";
+        valido = false;
+      }
+      if (!Object.prototype.hasOwnProperty.call(TARIFAS_ENVIO, distrito)) {
+        $("districtError").textContent = "Selecciona uno de los distritos disponibles.";
+        valido = false;
+      }
+      if (!fecha || fecha < fechaLocalISO()) {
+        $("dateError").textContent = "La fecha de entrega no puede ser anterior a hoy.";
+        valido = false;
+      }
+      if (direccion.length < 5) {
+        $("addressError").textContent = "Escribe una dirección completa o una referencia.";
+        valido = false;
+      }
+      if (carrito.length === 0) {
+        mostrarAviso("Agrega al menos un producto antes de enviar tu pedido.", "error");
+        valido = false;
+      }
+      return valido;
+    }
+
+    function construirPedido() {
+      const subtotal = calcularSubtotal();
+      const envio = costoEnvioActual();
+      return {
+        id: "YURA-" + Date.now(),
+        fechaRegistro: new Date().toISOString(),
+        cliente: {
+          nombre: $("customerName").value.trim(),
+          celular: $("phone").value.trim(),
+          distrito: $("district").value,
+          direccion: $("address").value.trim(),
+          fechaEntrega: $("deliveryDate").value
+        },
+        items: carrito.map((item) => ({ ...item })),
+        subtotal,
+        envio,
+        total: subtotal + envio,
+        estado: "Nuevo"
+      };
+    }
+
+    function mensajeWhatsApp(pedido) {
+      const lineasProductos = pedido.items.map((item) =>
+        `• ${item.nombre} x ${item.cantidad}: ${soles(item.precio * item.cantidad)}`
+      ).join("\n");
+
+      return [
+        "¡Hola, Yura Snacks! Quiero hacer este pedido:",
+        "",
+        lineasProductos,
+        "",
+        `Subtotal: ${soles(pedido.subtotal)}`,
+        `Envío a ${pedido.cliente.distrito}: ${soles(pedido.envio)}`,
+        `TOTAL: ${soles(pedido.total)}`,
+        "",
+        "DATOS DE ENTREGA",
+        `Nombre: ${pedido.cliente.nombre}`,
+        `Celular: ${pedido.cliente.celular}`,
+        `Distrito: ${pedido.cliente.distrito}`,
+        `Dirección: ${pedido.cliente.direccion}`,
+        `Fecha de entrega: ${pedido.cliente.fechaEntrega}`
+      ].join("\n");
+    }
+
+    // Guarda el pedido en este navegador y abre WhatsApp con el mensaje listo.
+    $("orderForm").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      if (!validarFormulario()) return;
+
+      const pedido = construirPedido();
+      pedidos.push(pedido);
+      const guardado = guardarPedidos(pedidos);
+
+      if (!guardado) {
+        pedidos.pop();
+        mostrarAviso("No se pudo guardar el pedido en este navegador. Revisa el espacio disponible e inténtalo otra vez.", "error");
+        return;
+      }
+
+      const url = "https://wa.me/" + WHATSAPP_DESTINO + "?text=" + encodeURIComponent(mensajeWhatsApp(pedido));
+      mostrarAviso("Pedido guardado en este dispositivo. Se abrirá WhatsApp para que confirmes el envío del mensaje.", "ok");
+      if (adminAutenticado) renderAdmin();
+      window.open(url, "_blank", "noopener,noreferrer");
+
+      carrito = [];
+      renderCarrito();
+      $("orderForm").reset();
+      $("deliveryDate").min = fechaLocalISO();
+    });
+
+    // Eventos delegados para botones del catálogo y para quitar productos del carrito.
+    $("products").addEventListener("click", (evento) => {
+      const boton = evento.target.closest("button[data-action]");
+      if (!boton) return;
+      const id = boton.dataset.id;
+      const accion = boton.dataset.action;
+      if (accion === "agregar") agregarProducto(id);
+      if (accion === "mas" || accion === "menos") {
+        const campo = $("qty-" + id);
+        const valor = Number(campo.value) || 1;
+        campo.value = Math.max(1, valor + (accion === "mas" ? 1 : -1));
+        campo.setCustomValidity("");
+      }
+    });
+
+    $("cartContents").addEventListener("click", (evento) => {
+      const boton = evento.target.closest("button[data-remove]");
+      if (!boton) return;
+      carrito = carrito.filter((item) => item.productoId !== boton.dataset.remove);
+      renderCarrito();
+    });
+
+    $("district").addEventListener("change", renderCarrito);
+    $("phone").addEventListener("input", (evento) => {
+      // Solo permite números y limita el celular a nueve dígitos.
+      evento.target.value = evento.target.value.replace(/\D/g, "").slice(0, 9);
+    });
+
+    // Panel privado de demostración. Esta clave en JavaScript NO es seguridad real:
+    // cualquiera que inspeccione el código del archivo puede verla. No usar para datos sensibles.
+    $("openAdmin").addEventListener("click", () => {
+      $("adminPanel").classList.add("show");
+      $("adminPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("closeAdmin").addEventListener("click", () => $("adminPanel").classList.remove("show"));
+
+    $("loginButton").addEventListener("click", iniciarSesionAdmin);
+    $("adminPassword").addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter") iniciarSesionAdmin();
+    });
+
+    function iniciarSesionAdmin() {
+      if ($("adminPassword").value === CLAVE_DEMO) {
+        adminAutenticado = true;
+        $("loginError").textContent = "";
+        $("adminLogin").hidden = true;
+        $("adminContent").hidden = false;
+        renderAdmin();
+      } else {
+        $("loginError").textContent = "La clave no coincide. Inténtalo nuevamente.";
+      }
+    }
+
+    function escaparHTML(valor) {
+      return String(valor).replace(/[&<>"']/g, (caracter) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[caracter]);
+    }
+
+    // Muestra pedidos, cantidad de registros y suma de sus importes.
+    function renderAdmin() {
+      $("orderCount").textContent = pedidos.length;
+      const vendido = pedidos.reduce((suma, pedido) => suma + Number(pedido.total || 0), 0);
+      $("salesTotal").textContent = soles(vendido);
+
+      if (pedidos.length === 0) {
+        $("ordersTable").innerHTML = '<p class="empty-admin">Todavía no hay pedidos registrados.</p>';
+        return;
+      }
+
+      const filas = [...pedidos].reverse().map((pedido) => {
+        const productos = pedido.items.map((item) => `${escaparHTML(item.nombre)} × ${item.cantidad}`).join("<br>");
+        return `<tr>
+          <td>${escaparHTML(pedido.id)}</td>
+          <td>${escaparHTML(pedido.cliente.nombre)}<br>${escaparHTML(pedido.cliente.celular)}</td>
+          <td>${productos}</td>
+          <td>${escaparHTML(pedido.cliente.distrito)}</td>
+          <td>${escaparHTML(pedido.cliente.fechaEntrega)}</td>
+          <td>${soles(pedido.total)}</td>
+        </tr>`;
+      }).join("");
+
+      $("ordersTable").innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Distrito</th><th>Entrega</th><th>Total</th></tr></thead>
+            <tbody>${filas}</tbody>
+          </table>
+        </div>`;
+    }
+
+    // Exporta los registros locales como CSV compatible con Excel.
+    function exportarCSV() {
+      if (pedidos.length === 0) {
+        alert("No hay pedidos para exportar.");
+        return;
+      }
+
+      const encabezados = ["ID", "Fecha de registro", "Nombre", "Celular", "Distrito", "Direccion", "Fecha de entrega", "Productos", "Subtotal", "Envio", "Total", "Estado"];
+      const filas = pedidos.map((pedido) => [
+        pedido.id,
+        pedido.fechaRegistro,
+        pedido.cliente.nombre,
+        pedido.cliente.celular,
+        pedido.cliente.distrito,
+        pedido.cliente.direccion,
+        pedido.cliente.fechaEntrega,
+        pedido.items.map((item) => `${item.nombre} x ${item.cantidad}`).join(" | "),
+        pedido.subtotal,
+        pedido.envio,
+        pedido.total,
+        pedido.estado
+      ]);
+
+      const escaparCSV = (valor) => '"' + String(valor ?? "").replace(/"/g, '""') + '"';
+      const contenido = [encabezados, ...filas].map((fila) => fila.map(escaparCSV).join(";")).join("\r\n");
+      const archivo = new Blob(["\uFEFF" + contenido], { type: "text/csv;charset=utf-8;" });
+      const enlace = document.createElement("a");
+      const url = URL.createObjectURL(archivo);
+      enlace.href = url;
+      enlace.download = "pedidos-yura-snacks.csv";
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    $("exportCsv").addEventListener("click", exportarCSV);
+
+    // Inicialización de la aplicación.
+    $("deliveryDate").min = fechaLocalISO();
+    renderCatalogo();
+    renderCarrito();
+  </script>
+</body>
+</html>
